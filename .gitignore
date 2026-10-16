@@ -1,0 +1,42 @@
+# Python
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# AgileX repos, cloned separately (see "Set up on a new PC" in README.md)
+/agx_arm_ros/
+/agx_arm_sim/
+/agx_arm_urdf/
+/piper_ros/
+/piper_sdk/
+/pyAgxArm/
+/python-can-agx-cando/
+
+# Requests people made and camera pictures
+/logs/
+
+# Made on each PC. A calibration from another setup would send the arm to the wrong place.
+/organiser/config/calib.yaml
+/organiser/config/lens.yaml
+/organiser/config/learned*.yaml
+/organiser/config/background*.jpg
+
+# AI models, downloaded on first start
+*.pt
+*.onnx
+*.engine
+
+# Secrets and personal settings
+.env
+.env.*
+.claude/settings.local.json
+
+# Windows / editors
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
