@@ -1,0 +1,13 @@
+# Lab PC (Windows), installed into the project's .venv next to pyAgxArm / python-can-agx-cando:
+#   .\.venv\Scripts\python.exe -m pip install -r organiser\requirements.txt
+numpy
+opencv-contrib-python
+pyyaml
+requests
+fastapi
+uvicorn[standard]
+python-multipart
+sounddevice
+pyttsx3
+rapidfuzz
+pytest
