@@ -1,0 +1,61 @@
+# The things the organiser knows about.
+#
+# prompt     : text the detector looks for (try a few wordings on the real tools; first match wins)
+# aliases    : words people may say for it
+# category   : items without a free home spot go to the tray for their category (layout.yaml)
+# home       : home spot id in layout.yaml
+# size_m     : [length, width, height] lying flat — used for grasp height, parallax and the simulator
+# no_pick    : the arm never grabs it (reason is spoken)
+# sharp      : handed over with a spoken warning
+items:
+  screwdriver:
+    prompt: screwdriver
+    aliases: [screw driver, driver, flathead, phillips, star screwdriver]
+    category: hand_tools
+    home: H1
+    size_m: [0.20, 0.028, 0.028]
+  pliers:
+    prompt: pliers
+    aliases: [plier, nose pliers, long nose pliers, combination pliers]
+    category: hand_tools
+    home: H2
+    size_m: [0.18, 0.050, 0.018]
+  wire_cutter:
+    prompt: wire cutter
+    aliases: [cutter, side cutter, snips, wire snips, cutting pliers]
+    category: hand_tools
+    home: H3
+    size_m: [0.13, 0.050, 0.015]
+  scissors:
+    prompt: scissors
+    aliases: [scissor, cutting scissors]
+    category: hand_tools
+    home: H4
+    sharp: true
+    size_m: [0.18, 0.050, 0.012]
+  tape_measure:
+    prompt: tape measure
+    aliases: [measuring tape, measure tape, tape, inch tape]
+    category: misc
+    home: H5
+    size_m: [0.065, 0.040, 0.065]
+  parts_cup:
+    prompt: small plastic cup
+    aliases: [parts cup, cup, screws, screw cup, nuts, bolts, small parts]
+    category: misc
+    home: H6
+    size_m: [0.055, 0.055, 0.060]
+  multimeter:
+    prompt: multimeter
+    aliases: [meter, digital multimeter, dmm, tester]
+    no_pick: "it is too wide for my gripper"
+    size_m: [0.18, 0.090, 0.045]
+  soldering_iron:
+    prompt: soldering iron
+    aliases: [solder iron, soldering gun, iron]
+    no_pick: "it may be hot, so I never touch it"
+    hot: true
+    size_m: [0.22, 0.030, 0.030]
+
+# Extra detector classes used only for safety (the arm waits while these are inside its zone).
+safety_classes: [hand, person]

@@ -1,0 +1,50 @@
+# Table layout in the ARM's base frame, metres.
+#   origin = centre of the arm base, on the table surface
+#   +x     = towards the FRONT edge, where people stand (handover side)
+#   +y     = to the arm's left when it looks towards the front (= the person's RIGHT)
+# The table is 1 m x 1 m with the arm in the middle: x and y both run from -0.5 to +0.5.
+#
+# What the arm can reach (offline IK, gripper pointing down):
+#   - radius ~0.13-0.45 m from the base
+#   - NOT the wedge straight behind it: J1 turns only +-150 deg, so anything within ~30 deg of
+#     the -x axis is out of reach. Put the camera pole there.
+#   - NOT the corners (0.71 m away).
+# yaw_deg = direction of the tool's long axis when it lies there (0 = along x, 90 = along y).
+# Homes sit on an arc at r = 0.34 m with the tools pointing at the base.
+
+table:
+  half_size_m: 0.5
+
+handover_pad: {x: 0.36, y: 0.0, radius: 0.06, yaw_deg: 90}
+
+homes:
+  H1: {x: -0.240, y: 0.240, yaw_deg: 135}
+  H2: {x: -0.088, y: 0.328, yaw_deg: 105}
+  H3: {x: -0.240, y: -0.240, yaw_deg: -135}
+  H4: {x: -0.088, y: -0.328, yaw_deg: -105}
+  H5: {x: 0.088, y: 0.328, yaw_deg: 75}
+  H6: {x: 0.088, y: -0.328, yaw_deg: -75}
+home_radius_m: 0.04        # an item within this distance of its home counts as "at home"
+
+trays:
+  hand_tools:
+    corners: [[0.16, 0.12], [0.34, 0.12], [0.34, 0.26], [0.16, 0.26]]
+    slots: [[0.25, 0.145, 0], [0.25, 0.19, 0], [0.25, 0.235, 0]]     # x, y, yaw_deg
+  misc:
+    corners: [[0.16, -0.26], [0.34, -0.26], [0.34, -0.12], [0.16, -0.12]]
+    slots: [[0.25, -0.145, 0], [0.25, -0.19, 0], [0.25, -0.235, 0]]
+
+# The arm never places anything here.
+no_go:
+  soldering_station: [[-0.5, -0.5], [-0.33, -0.5], [-0.33, -0.33], [-0.5, -0.33]]
+  camera_pole: [[-0.5, -0.06], [-0.38, -0.06], [-0.38, 0.06], [-0.5, 0.06]]
+soldering_stand: {x: -0.42, y: -0.42, radius: 0.08}
+keep_clear_of_hot_m: 0.10
+
+# Calibration markers (ArUco 4x4, ids 0-3, printed 50 mm). Positions measured with a tape
+# from the arm base centre; used until the touch calibration replaces them.
+markers:
+  0: [0.376, 0.137]
+  1: [0.376, -0.137]
+  2: [-0.200, 0.346]
+  3: [-0.200, -0.346]

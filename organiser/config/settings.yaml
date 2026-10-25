@@ -1,0 +1,82 @@
+# GPU machine on the LAN running gpu_server/server.py
+gpu_server: http://192.168.1.50:8765
+
+camera:
+  # One ordinary (mono) USB webcam looking straight down at the table.
+  index: auto                 # auto = pick the USB webcam (highest working index; 0 is usually the laptop's own camera),
+                              # or a number. Find it with: python -m organiser.tools.camera_probe
+  prefer: external            # for auto: external | builtin | largest
+  eye: full                   # full = ordinary webcam. left|right only for a side-by-side stereo camera
+  width: 1920                 # asked for; the camera gives its nearest size (many webcams top out at 1280x720)
+  height: 1080
+  height_above_table_m: 1.30  # lens height above the table, for the parallax correction
+  lens_file: lens.yaml        # lens distortion from tools/lens_calibrate.py (used automatically when present)
+  manual_exposure: null       # null = auto exposure. A number (e.g. -6 on DirectShow) locks it so colours stay steady
+
+voice:
+  enabled: true
+  mic_name_contains: ""       # part of the webcam mic's name; "" = Windows default input
+  wake_words: [piper, hey piper, pipe her, viper, pyper]
+  stop_words: [stop, halt, freeze]
+  tts: true
+
+arm:
+  backend: real               # fake = log only (no hardware) | real = the Piper arm
+  dry_run: true               # real arm: hover only, never descend or grip. Turn off after the hover test passes.
+  speed_percent: 20
+  tcp_offset_m: 0.1425        # flange -> gripper fingertip
+  down_rpy: [3.14159, 0.0, 0.0]   # TCP orientation with the gripper pointing straight down (check with calibrate.py)
+  finger_axis: y              # flange axis the fingers close along (check with hover_test.py)
+  finger_yaw_offset_deg: 0.0
+  table_z: 0.0                # table surface z in the base frame (calibrate.py measures it)
+  # Motion: rest -> ready -> LIFT over the item (gripper may tilt) -> APPROACH (vertical, low)
+  #         -> straight down to GRASP -> back up -> LIFT -> over the destination ... -> ready -> rest.
+  # J5 stops at +-70 deg, so a vertical gripper only reaches ~8 cm above the table; higher up it tilts.
+  lift_above_table_m: 0.15
+  max_lift_tilt_deg: 30
+  approach_above_grasp_m: 0.03
+  ready_tcp: [0.25, 0.0, 0.15]    # lift pose above the front, used between rest and work
+  reach_min_m: 0.13
+  reach_max_m: 0.45
+  gripper_open_m: 0.07
+  max_grasp_width_m: 0.060
+  gripper_force_n: 1.5
+  grasp_min_width_m: 0.003    # fingers closer than this after closing = nothing in the gripper
+  grip_width_tolerance_m: 0.02  # closed width this far from the width the camera measured = wrong grip, let go
+  pose_tol_mm: 5.0
+  pose_tol_deg: 3.0
+  joint_tol_deg: 2.0
+  move_timeout_s: 20.0
+  transit_min_z_above_table_m: 0.06   # joint moves between lift poses must keep the fingertip this high
+
+perception:
+  conf: 0.25
+  period_s: 0.7               # detection rate while the arm is parked
+  confirm_frames: 2           # seen in this many of the last 3 frames -> confirmed
+  forget_frames: 4
+  marker_bump_px: 8
+  hand_zone_radius_m: 0.55
+  send_width: 1280            # frames are shrunk to this width before going to the GPU server (less network, same result)
+  size_check: [0.35, 2.5]     # drop detections shorter/longer than this times the item's size_m length. [0, 0] = off
+  # Motion watch: fast frame differencing on this PC (no network). The arm waits until its zone is still.
+  motion_watch: true
+  motion_threshold: 25        # grey-level change that counts as movement
+  motion_min_fraction: 0.004  # share of the zone that must change
+  motion_settle_s: 0.8        # zone must be still this long before the arm starts a move
+  motion_stop_during_moves: false   # true = emergency-stop when something moves near the arm DURING a move
+  # Empty-table picture: finds objects the detector does not know (learn it from the web page)
+  background_diff_threshold: 30
+  unknown_min_area_m2: 0.0008
+
+behaviour:
+  idle_tidy: true
+  idle_tidy_minutes: 3
+  placed_check_tolerance_m: 0.04
+  return_pad_after_minutes: 10      # idle tidy also puts back things left on the handover pad this long (0 = never)
+  pad_wait_seconds: 60              # fetch while the pad is busy: ask the person to take it and wait this long
+  occupied_footprint_fraction: 0.12 # a place counts as taken when this much of it differs from the empty table
+  confirm_uncertain: true           # "did you mean the pliers?" when a spoken item name is only a near match
+
+web:
+  host: 0.0.0.0
+  port: 8000
