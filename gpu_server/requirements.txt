@@ -1,0 +1,9 @@
+# Install PyTorch with CUDA FIRST, matching the machine's CUDA version, e.g.:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+ultralytics>=8.3.100
+faster-whisper>=1.0
+fastapi
+uvicorn[standard]
+python-multipart
+opencv-python-headless
+numpy
