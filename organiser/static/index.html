@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piper Table Organiser</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #ffffff; --text: #1d2025; --muted: #646b75; --line: #dde1e6;
+    --stop: #d92d20; --stop-text: #ffffff; --accent: #2457c5; --ok: #1f8a4c; --warn: #b54708;
+    --table: #e9e3d6; --table-edge: #b9ae98; --home: #1f8a4c; --pad: #c99a06; --loose: #e06a00;
+    --far: #9b3fb5; --nopick: #8a9099; --unknown: #8a9099; --zone: #d92d20; --reach: #2457c5; --arm: #2a2f36;
+    --banner: #fff4d6; --banner-line: #e8c76a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15171a; --panel: #1f2226; --text: #e8eaed; --muted: #9aa1aa; --line: #33373d;
+            --accent: #7aa2ff; --ok: #4cc27f; --warn: #f0a050; --table: #2b2925; --table-edge: #5d5548;
+            --home: #4cc27f; --pad: #e8c240; --loose: #ff9a3c; --far: #c98be0; --nopick: #9aa1aa;
+            --unknown: #b8bec6; --reach: #7aa2ff; --arm: #d6dae0; --banner: #3a3220; --banner-line: #7a6430; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0 8px 0 0; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .badge.bad { color: var(--stop); border-color: var(--stop); font-weight: 700; }
+  .badge.busy { color: var(--accent); border-color: var(--accent); }
+  main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 16px; padding: 16px; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tabs button { padding: 5px 12px; font-size: 13px; }
+  .tabs button[aria-selected=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .view img { width: 100%; border-radius: 6px; display: block; background: #000; aspect-ratio: 16 / 9; object-fit: contain; }
+  #map { width: 100%; max-width: 640px; display: block; margin: 0 auto; aspect-ratio: 1; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); margin-top: 8px; justify-content: center; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.small { padding: 4px 8px; font-size: 13px; }
+  button.link { border: none; background: none; padding: 2px 4px; color: var(--accent); font-size: 13px; }
+  #stop { width: 100%; padding: 18px; font-size: 22px; font-weight: 700; background: var(--stop); color: var(--stop-text); border: none; letter-spacing: 1px; }
+  #stop small { display: block; font-size: 12px; font-weight: 400; letter-spacing: 0; opacity: .85; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .banner { background: var(--banner); border: 1px solid var(--banner-line); border-radius: 10px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .banner b { flex: 1; min-width: 160px; }
+  .status div.kv { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+  .status div.kv:last-child { border-bottom: none; }
+  .kv span:first-child { color: var(--muted); white-space: nowrap; }
+  .kv span:last-child { text-align: right; overflow-wrap: anywhere; }
+  .good { color: var(--ok); } .bad { color: var(--stop); } .warn { color: var(--warn); }
+  form { display: flex; gap: 8px; }
+  input[type=text], select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  input[type=text] { flex: 1; min-width: 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  td.actions { text-align: right; white-space: nowrap; }
+  .state { font-size: 12px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); white-space: nowrap; }
+  .state.home, .state.tray { color: var(--home); border-color: var(--home); }
+  .state.pad { color: var(--pad); border-color: var(--pad); }
+  .state.loose { color: var(--loose); border-color: var(--loose); }
+  .state.out_of_reach { color: var(--far); border-color: var(--far); }
+  .tag { font-size: 11px; color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 0 4px; margin-left: 4px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  #log { font: 12px/1.5 ui-monospace, Consolas, monospace; max-height: 240px; overflow: auto; white-space: pre-wrap; color: var(--muted); }
+  h2 { font-size: 14px; margin: 0 0 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chips button { padding: 3px 10px; font-size: 13px; border-radius: 99px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .stats div b { display: block; font-size: 22px; }
+  .stats div span { font-size: 12px; color: var(--muted); }
+  ul.queue { margin: 4px 0 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Piper Table Organiser</h1>
+  <span class="badge" id="mode">…</span>
+  <span class="badge" id="busy"></span>
+  <span class="badge" id="motionBadge" hidden></span>
+</header>
+<main>
+  <section class="col">
+    <div class="banner" id="pending" hidden role="alert">
+      <b id="pendingText"></b>
+      <button class="primary" onclick="say('yes')">Yes</button>
+      <button onclick="say('no')">No</button>
+    </div>
+    <div class="card view">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabCam" aria-selected="true" onclick="showTab('cam')">Camera</button>
+        <button role="tab" id="tabMap" aria-selected="false" onclick="showTab('map')">Table map</button>
+      </div>
+      <div id="paneCam"><img src="/stream.mjpg" alt="Live overhead view of the table with detected items outlined"></div>
+      <div id="paneMap" hidden>
+        <svg id="map" viewBox="-0.56 -0.56 1.12 1.12" role="img" aria-label="Top view of the table: the person stands at the bottom edge"></svg>
+        <div class="legend">
+          <span><i style="background:var(--home)"></i>put away</span>
+          <span><i style="background:var(--pad)"></i>on the pad</span>
+          <span><i style="background:var(--loose)"></i>lying around</span>
+          <span><i style="background:var(--far)"></i>out of reach</span>
+          <span><i style="background:var(--nopick)"></i>never picked</span>
+          <span><i style="border:1px dashed var(--unknown)"></i>unknown</span>
+          <span>you stand at the bottom edge</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Items</h2>
+      <table id="items"><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h2>Teach <span class="muted" id="bgStatus"></span></h2>
+      <p class="muted" style="margin:0 0 8px">Show me a new tool: put it alone on the table, type its name, press Teach.
+        Needs a picture of the empty table first.</p>
+      <div id="unknownList" class="muted"></div>
+      <form onsubmit="teach(event)" style="margin-top:8px">
+        <input type="text" id="teachName" placeholder="name, e.g. hex key" autocomplete="off" aria-label="Name of the new item">
+        <select id="teachCat" aria-label="Category">
+          <option value="hand_tools">hand tools</option>
+          <option value="misc" selected>misc</option>
+        </select>
+        <button class="primary">Teach</button>
+      </form>
+      <div class="row" style="margin-top:8px">
+        <button class="small needs-idle" onclick="if(confirm('Is the table cleared (only the markers and the folded arm)?')) post('/api/background/learn')">Learn empty table</button>
+        <button class="small" onclick="post('/api/background/forget')">Forget it</button>
+        <button class="small" onclick="post('/api/reload')">Reload config files</button>
+      </div>
+    </div>
+  </section>
+  <section class="col">
+    <button id="stop" onclick="post('/api/stop')" aria-keyshortcuts="Escape">STOP<small>or press Esc, or say "stop"</small></button>
+    <div class="row">
+      <button onclick="post('/api/resume')">Resume</button>
+      <button onclick="post('/api/cancel')" id="cancelBtn">Cancel queue</button>
+      <button class="primary" onclick="post('/api/command', {kind: 'tidy'})">Tidy up</button>
+    </div>
+    <div class="row" id="simbtns" hidden>
+      <span class="muted">Simulation:</span>
+      <button class="small" onclick="toggleHand()" id="handBtn">Hand in zone</button>
+      <button class="small" onclick="post('/api/sim/take')">Take from pad</button>
+      <button class="small" onclick="post('/api/sim/putdown')">Put taken down</button>
+      <button class="small" onclick="post('/api/sim/scatter')">Scatter</button>
+    </div>
+    <div class="card">
+      <h2>Ask</h2>
+      <form onsubmit="ask(event)">
+        <input type="text" id="say" placeholder="give me the pliers and the cutter" autocomplete="off" aria-label="Request">
+        <button class="primary">Send</button>
+      </form>
+      <div class="chips">
+        <button onclick="say('what is on the table')">What's on the table?</button>
+        <button onclick="say('help')">Help</button>
+        <button onclick="say('the table is empty')" title="Remember the empty table">Table is empty</button>
+      </div>
+    </div>
+    <div class="card status" id="status"></div>
+    <div class="card">
+      <h2>Today</h2>
+      <div class="stats" id="stats"></div>
+      <div class="muted" id="topItems" style="margin-top:8px"></div>
+    </div>
+    <div class="card"><h2>Log</h2><div id="log"></div></div>
+  </section>
+</main>
+<script>
+let simHand = false, layout = null, lastKnown = '', tab = 'cam';
+const SVGNS = 'http://www.w3.org/2000/svg';
+const STATE_VAR = {home: '--home', tray: '--home', pad: '--pad', loose: '--loose', out_of_reach: '--far', no_pick: '--nopick'};
+
+async function post(url, body) {
+  try { await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})}); }
+  catch (e) { /* the next refresh shows the server as gone */ }
+  refresh();
+}
+function say(text) { post('/api/text', {text}); }
+function ask(e) {
+  e.preventDefault();
+  const box = document.getElementById('say');
+  if (box.value.trim()) say(box.value);
+  box.value = '';
+}
+function teach(e) {
+  e.preventDefault();
+  const name = document.getElementById('teachName').value.trim();
+  if (!name) return;
+  post('/api/teach', {name, category: document.getElementById('teachCat').value});
+  document.getElementById('teachName').value = '';
+}
+function toggleHand() { post('/api/sim/hand', {on: !simHand}); }
+function showTab(which) {
+  tab = which;
+  document.getElementById('paneCam').hidden = which !== 'cam';
+  document.getElementById('paneMap').hidden = which !== 'map';
+  document.getElementById('tabCam').setAttribute('aria-selected', which === 'cam');
+  document.getElementById('tabMap').setAttribute('aria-selected', which === 'map');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); post('/api/stop'); }
+});
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
+function kv(label, value, cls) { return `<div class="kv"><span>${esc(label)}</span><span class="${cls || ''}">${esc(value)}</span></div>`; }
+function ago(s) { if (!s) return ''; if (s < 90) return `${Math.round(s)} s`; return `${Math.round(s / 60)} min`; }
+
+// ---------------------------------------------------------------- map
+// Table x (+ = front, where you stand) runs DOWN the map, y (+ = your right) runs RIGHT.
+function el(name, attrs, parent) {
+  const n = document.createElementNS(SVGNS, name);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function pts(poly) { return poly.map(([x, y]) => `${y},${x}`).join(' '); }
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function drawMap(s) {
+  const svg = document.getElementById('map');
+  if (!layout) return;
+  svg.replaceChildren();
+  const h = layout.half;
+  el('rect', {x: -h, y: -h, width: 2 * h, height: 2 * h, fill: css('--table'), stroke: css('--table-edge'), 'stroke-width': 0.006, rx: 0.01}, svg);
+  el('circle', {cx: 0, cy: 0, r: layout.zone, fill: 'none', stroke: css('--zone'), 'stroke-width': 0.003, 'stroke-dasharray': '0.015 0.012', opacity: 0.5}, svg);
+  for (const r of layout.reach) el('circle', {cx: 0, cy: 0, r, fill: 'none', stroke: css('--reach'), 'stroke-width': 0.003, opacity: 0.6}, svg);
+  for (const poly of Object.values(layout.no_go)) el('polygon', {points: pts(poly), fill: css('--stop'), opacity: 0.18, stroke: css('--stop'), 'stroke-width': 0.003}, svg);
+  for (const [name, poly] of Object.entries(layout.trays)) {
+    el('polygon', {points: pts(poly), fill: 'none', stroke: css('--muted'), 'stroke-width': 0.004}, svg);
+  }
+  el('circle', {cx: layout.pad.y, cy: layout.pad.x, r: layout.pad.r, fill: css('--pad'), opacity: 0.18, stroke: css('--pad'), 'stroke-width': 0.004}, svg);
+  label(svg, 'pad', layout.pad.y, layout.pad.x + layout.pad.r + 0.025, '--pad');
+  for (const [id, home] of Object.entries(layout.homes)) {
+    el('circle', {cx: home.y, cy: home.x, r: 0.008, fill: 'none', stroke: css('--home'), 'stroke-width': 0.003}, svg);
+    label(svg, id, home.y + 0.012, home.x - 0.012, '--muted', 'start');
+  }
+  for (const [id, [mx, my]] of Object.entries(layout.markers)) {
+    el('rect', {x: my - 0.025, y: mx - 0.025, width: 0.05, height: 0.05, fill: 'none', stroke: css('--muted'), 'stroke-width': 0.002, 'stroke-dasharray': '0.006 0.004'}, svg);
+  }
+  el('circle', {cx: 0, cy: 0, r: 0.07, fill: css('--arm'), opacity: 0.85}, svg);
+  for (const u of s.unknown) shape(svg, u, 'none', css('--unknown'), true, 'unknown');
+  for (const it of s.items) shape(svg, it, css(STATE_VAR[it.state] || '--muted'), css('--text'), false, it.spoken);
+  if (s.arm.tcp) {
+    const [x, y] = s.arm.tcp;
+    el('line', {x1: 0, y1: 0, x2: y, y2: x, stroke: css('--arm'), 'stroke-width': 0.035, 'stroke-linecap': 'round', opacity: 0.55}, svg);
+    el('circle', {cx: y, cy: x, r: 0.02, fill: css('--accent')}, svg);
+  }
+  label(svg, 'you stand here', 0, h + 0.045, '--muted');
+}
+function shape(svg, o, fill, stroke, dashed, text) {
+  const g = el('g', {transform: `translate(${o.y} ${o.x}) rotate(${90 - o.yaw_deg})`}, svg);
+  el('rect', {x: -o.length / 2, y: -o.width / 2, width: o.length, height: o.width, rx: 0.004,
+              fill, 'fill-opacity': dashed ? 0 : 0.85, stroke, 'stroke-width': 0.003,
+              'stroke-dasharray': dashed ? '0.008 0.006' : 'none'}, g);
+  const t = label(svg, text, o.y, o.x - Math.max(o.width, 0.02) / 2 - 0.012, dashed ? '--muted' : '--text');
+  t.setAttribute('font-weight', dashed ? '400' : '600');
+}
+function label(svg, text, x, y, colour, anchor) {
+  const t = el('text', {x, y, 'font-size': 0.026, fill: css(colour || '--text'), 'text-anchor': anchor || 'middle',
+                        'paint-order': 'stroke', stroke: css('--panel'), 'stroke-width': 0.006}, svg);
+  t.textContent = text;
+  return t;
+}
+async function loadLayout() {
+  try { layout = await (await fetch('/api/layout')).json(); } catch { layout = null; }
+}
+
+// ---------------------------------------------------------------- refresh
+async function refresh() {
+  let s;
+  try { s = await (await fetch('/api/state')).json(); }
+  catch { document.getElementById('busy').textContent = 'server not answering'; document.getElementById('busy').className = 'badge bad'; return; }
+  const known = JSON.stringify(s.known.map(k => [k.name, k.home]));
+  if (known !== lastKnown || !layout) { lastKnown = known; await loadLayout(); }
+
+  document.getElementById('mode').textContent = s.mode + (s.arm.dry_run ? ' · dry run' : '') + ' · arm: ' + s.arm.backend;
+  const busy = document.getElementById('busy');
+  busy.textContent = s.halted ? 'STOPPED' : s.busy ? 'working: ' + s.current : 'idle';
+  busy.className = 'badge' + (s.halted ? ' bad' : s.busy ? ' busy' : '');
+  const mb = document.getElementById('motionBadge');
+  mb.hidden = !s.motion.enabled;
+  mb.textContent = s.motion.settled ? 'zone still' : 'movement in zone';
+  mb.className = 'badge' + (s.motion.settled ? '' : ' bad');
+
+  document.getElementById('pending').hidden = !s.pending;
+  document.getElementById('pendingText').textContent = s.pending || '';
+  document.getElementById('simbtns').hidden = s.sim_hand === null;
+  simHand = !!s.sim_hand;
+  document.getElementById('handBtn').textContent = simHand ? 'Remove hand' : 'Hand in zone';
+  document.getElementById('cancelBtn').disabled = !s.queued && !s.busy;
+  // browser dialogs block Esc and the STOP button: never offer them while the arm works
+  document.querySelectorAll('.needs-idle').forEach(b => b.disabled = s.busy);
+
+  // items
+  const rows = s.known.map(k => {
+    const seen = s.items.filter(i => i.kind === k.name);
+    const where = seen.length
+      ? seen.map(i => `<span class="state ${esc(i.state)}">${esc(i.state.replace(/_/g, ' '))}</span> ${esc(i.where)}`
+          + (i.state === 'pad' && i.since_s > 60 ? ` <span class="muted">for ${ago(i.since_s)}</span>` : '')).join('<br>')
+      : '<span class="state">not seen</span>';
+    const tags = (k.learned ? '<span class="tag">taught</span>' : '');
+    const n = esc(k.name);
+    let actions = k.pickable
+      ? `<button class="small" onclick="post('/api/command',{kind:'fetch',item:'${n}'})">Fetch</button> `
+        + `<button class="small" onclick="post('/api/command',{kind:'return',item:'${n}'})">Put back</button>`
+      : '<span class="state">never picked</span>';
+    if (k.pickable && seen.length) actions += `<br><button class="link" title="Make where it lies now its home spot" onclick="post('/api/learn_home',{item:'${n}'})">set home here</button>`;
+    if (k.learned) actions += `<button class="link needs-idle" ${s.busy ? 'disabled' : ''} onclick="if(confirm('Forget the ${esc(k.spoken)}?')) post('/api/forget',{item:'${n}'})">forget</button>`;
+    return `<tr><td><b>${esc(k.spoken)}</b>${tags}<br>${where}</td><td class="actions">${actions}</td></tr>`;
+  });
+  document.querySelector('#items tbody').innerHTML = rows.join('');
+
+  // teach
+  document.getElementById('bgStatus').textContent = s.background.ready ? `empty table: ${s.background.status}` : 'no empty-table picture';
+  document.getElementById('unknownList').innerHTML = s.unknown.length
+    ? 'Things I don\'t recognise: ' + s.unknown.map(u => `${esc(u.where)} (${Math.round(u.length * 100)}×${Math.round(u.width * 100)} cm)`).join('; ')
+    : (s.background.ready ? 'Nothing unknown on the table.' : '');
+
+  // status
+  const c = s.camera || {}, d = s.detector, m = s.motion;
+  const camText = c.verdict ? `${c.verdict}${c.fps ? `, ${c.fps} fps` : ''}${c.size ? `, ${c.size[0]}×${c.size[1]}` : ''}${c.lens ? ', lens corrected' : ''}` : 'n/a';
+  document.getElementById('status').innerHTML =
+    '<h2>Status</h2>' +
+    kv('Arm', s.arm.status + (s.arm.estopped ? ' (EMERGENCY STOP)' : ''), s.arm.estopped ? 'bad' : '') +
+    kv('Camera', camText, c.verdict === 'ok' ? 'good' : 'warn') +
+    kv('Detector', d.ok ? `ok, ${d.ms ?? '?'} ms model` + (d.round_trip_ms ? `, ${Math.round(d.round_trip_ms)} ms total` : '') : (d.error || 'offline'), d.ok ? 'good' : 'bad') +
+    kv('Motion watch', !m.enabled ? 'off' : m.settled ? `still for ${m.still_s} s` : `moving (${(100 * m.fraction).toFixed(1)}%)`, !m.enabled ? 'warn' : m.settled ? 'good' : 'warn') +
+    kv('Markers', s.markers, s.markers === 'ok' ? 'good' : 'warn') +
+    kv('Calibration', s.calibration) +
+    kv('Voice', s.voice === null ? 'off' : (s.voice.ok ? 'listening' : (s.voice.error || 'starting')), s.voice && s.voice.ok ? 'good' : '') +
+    kv('Queue', s.queued ? s.queue.join(', ') : 'empty');
+
+  // stats
+  const st = s.stats;
+  document.getElementById('stats').innerHTML =
+    `<div><b>${st.tasks_ok}</b><span>done</span></div><div><b class="${st.tasks_failed ? 'warn' : ''}">${st.tasks_failed}</b><span>not done</span></div>` +
+    `<div><b>${st.mean_task_s ?? '–'}</b><span>s per task</span></div>`;
+  document.getElementById('topItems').textContent = st.top_items.length
+    ? 'Most fetched: ' + st.top_items.map(([n, k]) => `${n.replace(/_/g, ' ')} ×${k}`).join(', ') : '';
+
+  document.getElementById('log').textContent = s.log.slice().reverse().join('\n');
+  if (tab === 'map') drawMap(s);
+}
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

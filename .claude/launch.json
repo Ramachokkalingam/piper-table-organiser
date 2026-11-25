@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "organiser-sim",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "organiser.app", "--sim", "--no-voice"],
+      "port": 8000
+    },
+    {
+      "name": "organiser-live",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "organiser.app", "--no-voice"],
+      "port": 8000
+    }
+  ]
+}
